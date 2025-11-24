@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi Nueva Página Web con Chat IA</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header>
+        <h1>Bienvenido a Mi Página Web</h1>
+        <p>Interactúa con tu Asistente IA integrado</p>
+    </header>
+
+    <main>
+        <section class="chat-box">
+            <h2>Asistente IA</h2>
+
+            <div id="chatLog" class="chat-log"></div>
+
+            <input id="userInput" type="text" placeholder="Escribe tu mensaje...">
+            <button onclick="sendMessage()">Enviar</button>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
+body {
+    font-family: Arial, sans-serif;
+    background: #f5e8ff;
+    margin: 0;
+    padding: 0;
+}
+
+header {
+    text-align: center;
+    background: purple;
+    color: white;
+    padding: 30px 10px;
+}
+
+.chat-box {
+    width: 90%;
+    max-width: 450px;
+    margin: 30px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 0 10px #999;
+}
+
+.chat-log {
+    height: 300px;
+    overflow-y: auto;
+    padding: 10px;
+    border: 1px solid #ddd;
+    background: #fafafa;
+    margin-bottom: 15px;
+}
+
+.chat-message {
+    margin: 8px 0;
+}
+
+input {
+    width: 70%;
+    padding: 10px;
+}
+
+button {
+    width: 25%;
+    padding: 10px;
+    background: purple;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #6d0099;
+}
+const WEBHOOK_URL = "https://hook.us2.make.com/o24vlxj2e1lwr7kf68n1nsbg24uiywq4"; // tu webhook de Make
+
+function sendMessage() {
+    const input = document.getElementById("userInput");
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    addMessage("Tú", msg);
+    input.value = "";
+
+    fetch(WEBHOOK_URL, {
+        method: "POST",
+        body: JSON.stringify({ message: msg }),
+        headers: {
+            "Content-Type": "application/json"
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        addMessage("IA", data.reply || "Sin respuesta");
+    })
+    .catch(() => addMessage("IA", "Error al conectar con el servidor"));
+}
+
+function addMessage(sender, text) {
+    const chatLog = document.getElementById("chatLog");
+    const msg = document.createElement("div");
+    msg.className = "chat-message";
+    msg.innerHTML = `<strong>${sender}:</strong> ${text}`;
+    chatLog.appendChild(msg);
+    chatLog.scrollTop = chatLog.scrollHeight;
+}
